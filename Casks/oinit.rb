@@ -23,8 +23,11 @@ cask "oinit" do
   postflight_steps do
     # The binary is unsigned (no Apple Developer ID); drop the Gatekeeper
     # quarantine attribute so it runs without "cannot be opened".
-    if OS.mac?
-      system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/oinit"]
+    on_macos do
+      run "/usr/bin/xattr",
+          args:           ["-d", "com.apple.quarantine", "{{staged_path}}/oinit"],
+          writable_paths: ["{{staged_path}}/oinit"],
+          must_succeed:   false
     end
   end
 end
